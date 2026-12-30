@@ -1,0 +1,50 @@
+name: Build TR2013 Kotlin plugin
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Download build tools
+        run: |
+          curl -fsSL -o /tmp/kotlinc.zip https://github.com/JetBrains/kotlin/releases/download/v2.2.21/kotlin-compiler-2.2.21.zip
+          unzip -q /tmp/kotlinc.zip -d /tmp/kotlinc
+          curl -fsSL -o /tmp/commons-compress.jar https://repo1.maven.org/maven2/org/apache/commons/commons-compress/1.20/commons-compress-1.20.jar
+          curl -fsSL -o /tmp/json.jar https://repo1.maven.org/maven2/org/json/json/20240303/json-20240303.jar
+      - name: Compile plugin DEX
+        run: |
+          SDK="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          ANDROID_JAR=$(ls "$SDK"/platforms/android-*/android.jar | sort -V | tail -1)
+          D8=$(ls "$SDK"/build-tools/*/d8 | sort -V | tail -1)
+          mkdir -p build/classes
+          /tmp/kotlinc/kotlinc/bin/kotlinc \
+            -cp "$ANDROID_JAR:/tmp/commons-compress.jar:/tmp/json.jar" \
+            -d build/classes \
+            tools/tr2013-mod-installer/api/ModToolApi.kt \
+            tools/tr2013-mod-installer/src/com/orion/emu/mods/tr/*.kt
+          (cd build/classes && jar cf ../plugin.jar .)
+          "$D8" --min-api 28 --lib "$ANDROID_JAR" --output build build/plugin.jar
+          mkdir -p dist
+          cp tools/tr2013-mod-installer/tool.json dist/
+          cp tools/tr2013-mod-installer/TR2013_PC_Release.list dist/
+          cp build/classes.dex dist/
+          (cd dist && zip -q -9 -r /tmp/tr2013-mod-installer-plugin.zip .)
+          sha256sum /tmp/tr2013-mod-installer-plugin.zip
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create tr2013-mod-installer-v1.0.2 /tmp/tr2013-mod-installer-plugin.zip \
+            --title "TR2013 Kotlin Mod Tool 1.0.2" \
+            --notes "Compiled Kotlin plugin (DEX) + TR2013_PC_Release.list for Larprion." \
+            || gh release upload tr2013-mod-installer-v1.0.2 /tmp/tr2013-mod-installer-plugin.zip --clobber

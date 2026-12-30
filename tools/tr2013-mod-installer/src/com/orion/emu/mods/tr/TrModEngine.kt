@@ -10,9 +10,13 @@ data class TrModInfo(val archiveId: Int, val name: String, val enabled: Boolean,
 object TrModEngine {
     private val lock = Any()
 
+    fun ensureHashFile(file: java.io.File) {
+        if (!file.isFile) throw IOException("Tool package is missing TR2013_PC_Release.list")
+        CdcHash.load { file.inputStream() }
+    }
+
     private fun ensureHash(context: Context) {
-        if (!TrModTool.isInstalled(context)) throw IOException("Download or import the TR2013 Mod Installer tool first")
-        CdcHash.load { TrModTool.listFile(context).inputStream() }
+        ensureHashFile(java.io.File(context.filesDir, "modtools/tr2013-mod-installer/TR2013_PC_Release.list"))
     }
 
     private fun <T> withInstaller(
