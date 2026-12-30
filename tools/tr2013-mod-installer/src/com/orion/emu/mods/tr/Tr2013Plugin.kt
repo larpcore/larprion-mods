@@ -26,6 +26,7 @@ class Tr2013Plugin : ModToolPlugin, ModToolListPlugin, ModToolOrderPlugin {
                 ToolRow("extract_path", ToolRowType.TEXT_INPUT, "Game file path", "Original path, e.g. code\\bin\\pc\\tras.arg", key = "extract_path"),
                 ToolRow("extract_file", ToolRowType.BUTTON, "Extract file", "Export the file at the path above to storage"),
                 ToolRow("export_file_list", ToolRowType.BUTTON, "Export archive file list", "Export all known archive file paths as a text file"),
+                ToolRow("convert_dds", ToolRowType.PICK_FILE, "Convert DDS texture to CDC", "Choose a .dds file to convert to TR2013 texture format"),
             )),
         ),
         lists = listOf(ToolList("load-order", "Load order", "No mods installed")),
@@ -65,6 +66,11 @@ class Tr2013Plugin : ModToolPlugin, ModToolListPlugin, ModToolOrderPlugin {
                 val bytes = TrModEngine.extractFile(context, gameFolder, path)
                 val name = path.substringAfterLast('\\').substringAfterLast('/').ifBlank { "extracted.bin" }
                 ToolActionResult("File extracted", exportFileName = name, exportBytes = bytes)
+            }
+            "convert_dds" -> {
+                val file = params.path ?: error("No file selected")
+                val bytes = CdcTexture.readFromDds(File(file).readBytes()).writeToCdc()
+                ToolActionResult("Texture converted", exportFileName = File(file).nameWithoutExtension + ".pcd9", exportBytes = bytes)
             }
             "export_file_list" -> {
                 val bytes = TrModEngine.exportFileList(context, gameFolder)
