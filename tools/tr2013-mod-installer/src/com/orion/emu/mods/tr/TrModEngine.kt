@@ -119,4 +119,21 @@ object TrModEngine {
         return if (list.isEmpty()) "No mods installed — game files are vanilla"
         else "${list.size} mod(s) installed, $enabled enabled, ${list.size - enabled} disabled"
     }
+
+    fun packFolder(folderPath: String): ByteArray {
+        val base = File(folderPath)
+        if (!base.isDirectory) throw IOException("Folder not found: $folderPath")
+        val out = java.io.ByteArrayOutputStream()
+        java.util.zip.ZipOutputStream(out).use { zip ->
+            val files = ArrayList<File>()
+            base.walkTopDown().forEach { if (it.isFile) files.add(it) }
+            for (f in files.sortedBy { it.relativeTo(base).path }) {
+                val rel = f.relativeTo(base).path.replace('\\', '/')
+                zip.putNextEntry(java.util.zip.ZipEntry(rel))
+                f.inputStream().use { it.copyTo(zip) }
+                zip.closeEntry()
+            }
+        }
+        return out.toByteArray()
+    }
 }

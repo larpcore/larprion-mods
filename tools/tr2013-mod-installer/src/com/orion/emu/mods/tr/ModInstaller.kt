@@ -9,7 +9,7 @@ import java.util.TreeMap
 import java.util.zip.ZipFile
 
 @Suppress("unused")
-class ModVariationRequiredException(val names: List<String>) : Exception("Select a variation: ${names.joinToString()}")
+class ModVariationRequiredException(val names: List<String>, val descriptions: List<String> = emptyList()) : Exception("Select a variation: ${names.joinToString()}")
 
 data class InstalledMod(val archiveId: Int, val name: String, var enabled: Boolean)
 
@@ -197,7 +197,7 @@ class ModInstaller(
     private fun installWithVariation(pkg: ModPackage, variationName: String?, flattened: Boolean, progress: ((Float) -> Unit)?): InstalledMod? {
         var variation: ModVariation? = null
         if (pkg.variations.isNotEmpty()) {
-            if (variationName == null) throw ModVariationRequiredException(pkg.variations.map { it.name })
+            if (variationName == null) throw ModVariationRequiredException(pkg.variations.map { it.name }, pkg.variations.map { it.description ?: "" })
             variation = pkg.variations.firstOrNull { it.name == variationName }
                 ?: throw IOException("Variation \"$variationName\" not found")
         }

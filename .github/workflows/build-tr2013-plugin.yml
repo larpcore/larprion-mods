@@ -44,7 +44,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create tr2013-mod-installer-v1.0.6 /tmp/tr2013-mod-installer-plugin.zip \
-            --title "TR2013 Kotlin Mod Tool 1.0.6" \
+          gh release create tr2013-mod-installer-v1.0.7 /tmp/tr2013-mod-installer-plugin.zip \
+            --title "TR2013 Kotlin Mod Tool 1.0.7" \
             --notes "Compiled Kotlin plugin (DEX) + TR2013_PC_Release.list for Larprion." \
-            || gh release upload tr2013-mod-installer-v1.0.6 /tmp/tr2013-mod-installer-plugin.zip --clobber
+            || gh release upload tr2013-mod-installer-v1.0.7 /tmp/tr2013-mod-installer-plugin.zip --clobber

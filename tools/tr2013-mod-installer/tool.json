@@ -1,7 +1,7 @@
 {
   "id": "tr2013-mod-installer",
   "title": "TR2013 Mod Manager",
-  "version": "1.0.6",
+  "version": "1.0.7",
   "api": 1,
   "entry": "com.orion.emu.mods.tr.Tr2013Plugin",
   "game": {

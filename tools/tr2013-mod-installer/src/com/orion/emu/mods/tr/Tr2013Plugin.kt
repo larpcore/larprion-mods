@@ -19,6 +19,7 @@ class Tr2013Plugin : ModToolPlugin {
                 ToolRow("info", ToolRowType.INFO, "Native Android installer", "Modifies TR2013 files directly — no Wine container needed", value = "No container"),
                 ToolRow("verify", ToolRowType.BUTTON, "Verify installed mods", "Report installed mod count and enabled state"),
                 ToolRow("restore", ToolRowType.BUTTON, "Restore vanilla game", "Remove all installed mods and rebuild original archives", confirm = "Remove all installed mods and restore the original game archives?"),
+                ToolRow("pack", ToolRowType.PICK_FOLDER, "Pack folder as mod", "Choose a mod folder to export as an installable .zip"),
             ))
         ),
     )
@@ -34,7 +35,7 @@ class Tr2013Plugin : ModToolPlugin {
                     TrModEngine.installArchive(context, gameFolder, path, params.variation, progress)
                     ToolActionResult("Mod installed")
                 } catch (e: ModVariationRequiredException) {
-                    throw ToolVariationRequired(e.names)
+                    throw ToolVariationRequired(e.names, e.descriptions)
                 }
             }
             "reinstall" -> {
@@ -45,6 +46,11 @@ class Tr2013Plugin : ModToolPlugin {
             "restore" -> {
                 val count = TrModEngine.restoreVanilla(context, gameFolder, progress)
                 ToolActionResult("Restored vanilla game ($count mod(s) removed)")
+            }
+            "pack" -> {
+                val folder = params.path ?: error("No folder selected")
+                val bytes = TrModEngine.packFolder(folder)
+                ToolActionResult("Mod package created", exportFileName = File(folder).name + ".zip", exportBytes = bytes)
             }
             else -> null
         }
