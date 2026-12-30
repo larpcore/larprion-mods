@@ -3,34 +3,31 @@
   "updated": "2026-12-30",
   "tools": [
     {
-      "id": "trreboot-mod-manager",
-      "title": "TR Reboot Mod Manager",
+      "id": "tr2013-mod-installer",
+      "title": "TR2013 Mod Installer",
       "game": {
-        "title": "Tomb Raider Reboot Trilogy",
+        "title": "Tomb Raider (2013)",
+        "steam_appid": 203160,
         "executables": [
           "TombRaider.exe",
-          "gamelaunchhelper.exe",
-          "RiseOfTheTombRaider.exe",
-          "SOTTR.exe"
+          "gamelaunchhelper.exe"
         ]
       },
-      "version": "1.11.0",
-      "description": "Full Windows mod manager package for Tomb Raider (2013), Rise of the Tomb Raider and Shadow of the Tomb Raider, including release list files.",
-      "author": "arcusmaximus",
-      "license": "MIT",
-      "homepage": "https://github.com/arcusmaximus/TrRebootModTools",
+      "version": "1.0.1",
+      "description": "Required tool package for installing, enabling, disabling and removing Tomb Raider (2013) mods in Larprion.",
+      "author": "larprion",
+      "license": "GPL-3.0",
       "asset": {
         "urls": [
-          "https://github.com/larpcore/larprion-mods/releases/download/trreboot-mod-manager-v1.11.0/trreboot-mod-manager.zip"
+          "https://github.com/larpcore/larprion-mods/releases/download/tr2013-mod-installer-v1.0.1/tr2013-mod-installer-v1.0.1.zip"
         ],
-        "size": 42324852,
-        "sha256": "02b1b02c85e27147aa4c43b3c420e4fc7ff636920083835e5c351cdce943840a",
+        "size": 115046,
+        "sha256": "82f43ce5f92836856867f046831794615254ced809e29968df880de10f84e9d4",
         "format": "zip"
       },
       "install": {
-        "type": "installer",
-        "entry": "TrRebootTools.ModManager.exe",
-        "target": "container"
+        "type": "archive",
+        "target": "drive_c"
       }
     }
   ]
