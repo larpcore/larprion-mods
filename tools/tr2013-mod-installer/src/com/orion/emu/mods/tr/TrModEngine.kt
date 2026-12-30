@@ -136,4 +136,10 @@ object TrModEngine {
         }
         return out.toByteArray()
     }
+
+    fun checkConflicts(context: Context, folder: String): List<String> =
+        withInstaller(context, folder, null) { it.checkConflicts() }
+
+    fun moveModOrder(context: Context, folder: String, archiveId: Int, delta: Int): Boolean =
+        withInstaller(context, folder, null) { it.moveModOrder(archiveId, delta) }
 }

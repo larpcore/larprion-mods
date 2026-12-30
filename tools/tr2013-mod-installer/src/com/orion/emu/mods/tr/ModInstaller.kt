@@ -469,6 +469,45 @@ class ModInstaller(
         }
     }
 
+    fun checkConflicts(): List<String> {
+        val mods = archiveSet.allArchives.filter { it.modName != null && it.subId == 0 }
+        val resourcesByMod = LinkedHashMap<String, Set<ResourceKey>>()
+        for (archive in mods) {
+            val keys = LinkedHashSet<ResourceKey>()
+            for (file in archive.fileList) {
+                val c = archive.getResourceCollection(file) ?: continue
+                for (r in c.resources) if (r.archiveId == archive.id) keys.add(r.key())
+            }
+            resourcesByMod[archive.modName ?: "?"] = keys
+        }
+        val result = ArrayList<String>()
+        val names = resourcesByMod.keys.toList()
+        for (i in names.indices) for (j in i + 1 until names.size) {
+            val a = resourcesByMod[names[i]] ?: continue
+            val b = resourcesByMod[names[j]] ?: continue
+            val overlap = a.intersect(b)
+            if (overlap.isNotEmpty()) result.add("${names[i]} conflicts with ${names[j]}: ${overlap.size} resource(s)")
+        }
+        if (result.isEmpty()) result.add("No conflicts found between installed mods")
+        return result
+    }
+
+    fun moveModOrder(archiveId: Int, delta: Int): Boolean {
+        val mods = archiveSet.allArchives.filter { it.modName != null && it.subId == 0 }
+            .sortedBy { it.metaData?.version ?: 0 }.toMutableList()
+        val idx = mods.indexOfFirst { it.id == archiveId }
+        val otherIdx = idx + delta
+        if (idx < 0 || otherIdx !in mods.indices) return false
+        val a = mods[idx].metaData ?: return false
+        val b = mods[otherIdx].metaData ?: return false
+        val v = a.version
+        a.version = b.version
+        b.version = v
+        a.save(); b.save()
+        updateFlatModArchive(null)
+        return true
+    }
+
     fun uninstallAll(progress: ((Float) -> Unit)? = null): Int {
         val ids = archiveSet.allArchives.filter { it.modName != null && it.subId == 0 }.map { it.id }.distinct()
         for (id in ids) uninstall(id, progress)

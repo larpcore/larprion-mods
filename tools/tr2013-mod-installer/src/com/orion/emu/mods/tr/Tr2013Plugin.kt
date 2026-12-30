@@ -4,7 +4,7 @@ import android.content.Context
 import com.orion.emu.mods.*
 import java.io.File
 
-class Tr2013Plugin : ModToolPlugin {
+class Tr2013Plugin : ModToolPlugin, ModToolListPlugin, ModToolOrderPlugin {
     private fun ensure(context: Context) {
         TrModEngine.ensureHashFile(File(context.filesDir, "modtools/tr2013-mod-installer/TR2013_PC_Release.list"))
     }
@@ -20,8 +20,10 @@ class Tr2013Plugin : ModToolPlugin {
                 ToolRow("verify", ToolRowType.BUTTON, "Verify installed mods", "Report installed mod count and enabled state"),
                 ToolRow("restore", ToolRowType.BUTTON, "Restore vanilla game", "Remove all installed mods and rebuild original archives", confirm = "Remove all installed mods and restore the original game archives?"),
                 ToolRow("pack", ToolRowType.PICK_FOLDER, "Pack folder as mod", "Choose a mod folder to export as an installable .zip"),
+                ToolRow("conflicts", ToolRowType.BUTTON, "Check mod conflicts", "Find overlapping resources between enabled mods"),
             ))
         ),
+        lists = listOf(ToolList("load-order", "Load order", "No mods installed")),
     )
 
     override fun executeAction(
@@ -47,6 +49,10 @@ class Tr2013Plugin : ModToolPlugin {
                 val count = TrModEngine.restoreVanilla(context, gameFolder, progress)
                 ToolActionResult("Restored vanilla game ($count mod(s) removed)")
             }
+            "conflicts" -> {
+                val report = TrModEngine.checkConflicts(context, gameFolder)
+                ToolActionResult(report.firstOrNull() ?: "Conflict check complete", logs = report)
+            }
             "pack" -> {
                 val folder = params.path ?: error("No folder selected")
                 val bytes = TrModEngine.packFolder(folder)
@@ -69,5 +75,19 @@ class Tr2013Plugin : ModToolPlugin {
     override fun uninstall(context: Context, gameFolder: String, archiveId: Int, progress: ((Float) -> Unit)?) {
         ensure(context)
         TrModEngine.uninstall(context, gameFolder, archiveId, progress)
+    }
+
+    override fun listItems(context: Context, gameFolder: String, listId: String): List<ToolListItem> {
+        if (listId != "load-order") return emptyList()
+        ensure(context)
+        return TrModEngine.listMods(context, gameFolder).sortedBy { it.version }.map {
+            ToolListItem(it.archiveId.toString(), it.name, detail = if (it.enabled) "Enabled" else "Disabled", checked = it.enabled, reorder = true)
+        }
+    }
+
+    override fun moveItem(context: Context, gameFolder: String, listId: String, itemId: String, delta: Int): Boolean {
+        if (listId != "load-order") return false
+        ensure(context)
+        return TrModEngine.moveModOrder(context, gameFolder, itemId.toIntOrNull() ?: return false, delta)
     }
 }
