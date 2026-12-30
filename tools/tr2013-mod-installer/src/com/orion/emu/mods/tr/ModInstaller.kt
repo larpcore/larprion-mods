@@ -469,6 +469,12 @@ class ModInstaller(
         }
     }
 
+    fun uninstallAll(progress: ((Float) -> Unit)? = null): Int {
+        val ids = archiveSet.allArchives.filter { it.modName != null && it.subId == 0 }.map { it.id }.distinct()
+        for (id in ids) uninstall(id, progress)
+        return ids.size
+    }
+
     private fun mightHaveRefDefinitions(key: ResourceKey): Boolean =
         key.type != ResourceType.Texture && key.type != ResourceType.ShaderLib && key.type != ResourceType.SoundBank
 }

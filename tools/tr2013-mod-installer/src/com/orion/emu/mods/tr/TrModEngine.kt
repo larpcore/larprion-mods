@@ -109,4 +109,14 @@ object TrModEngine {
             installer.reinstallAll(progress)
             installer.updateFlatModArchive(progress)
         }
+
+    fun restoreVanilla(context: Context, folder: String, progress: ((Float) -> Unit)? = null): Int =
+        withInstaller(context, folder, progress) { installer -> installer.uninstallAll(progress) }
+
+    fun verifyMods(context: Context, folder: String): String {
+        val list = listMods(context, folder)
+        val enabled = list.count { it.enabled }
+        return if (list.isEmpty()) "No mods installed — game files are vanilla"
+        else "${list.size} mod(s) installed, $enabled enabled, ${list.size - enabled} disabled"
+    }
 }

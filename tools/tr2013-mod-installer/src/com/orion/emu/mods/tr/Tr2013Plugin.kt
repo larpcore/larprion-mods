@@ -17,6 +17,8 @@ class Tr2013Plugin : ModToolPlugin {
                 ToolRow("install", ToolRowType.PICK_ARCHIVE, "Install mod archive", "Choose a .zip or .7z mod package"),
                 ToolRow("reinstall", ToolRowType.BUTTON, "Reinstall all mods", "Rebuild mod archives after a game update"),
                 ToolRow("info", ToolRowType.INFO, "Native Android installer", "Modifies TR2013 files directly — no Wine container needed", value = "No container"),
+                ToolRow("verify", ToolRowType.BUTTON, "Verify installed mods", "Report installed mod count and enabled state"),
+                ToolRow("restore", ToolRowType.BUTTON, "Restore vanilla game", "Remove all installed mods and rebuild original archives"),
             ))
         ),
     )
@@ -38,6 +40,11 @@ class Tr2013Plugin : ModToolPlugin {
             "reinstall" -> {
                 TrModEngine.reinstallAll(context, gameFolder, progress)
                 ToolActionResult("Mods reinstalled")
+            }
+            "verify" -> ToolActionResult(TrModEngine.verifyMods(context, gameFolder))
+            "restore" -> {
+                val count = TrModEngine.restoreVanilla(context, gameFolder, progress)
+                ToolActionResult("Restored vanilla game ($count mod(s) removed)")
             }
             else -> null
         }
