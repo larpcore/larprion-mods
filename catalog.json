@@ -13,16 +13,16 @@
           "gamelaunchhelper.exe"
         ]
       },
-      "version": "1.0.3",
+      "version": "1.0.4",
       "description": "Required tool package for installing, enabling, disabling and removing Tomb Raider (2013) mods in Larprion.",
       "author": "larprion",
       "license": "GPL-3.0",
       "asset": {
         "urls": [
-          "https://github.com/larpcore/larprion-mods/releases/download/tr2013-mod-installer-v1.0.3/tr2013-mod-installer-plugin.zip"
+          "https://github.com/larpcore/larprion-mods/releases/download/tr2013-mod-installer-v1.0.4/tr2013-mod-installer-plugin.zip"
         ],
-        "size": 176681,
-        "sha256": "e72cb45f9e7539bba513d67e2796ae37c8e82b19d9d44e8d792d8c20f223ae6b",
+        "size": 178306,
+        "sha256": "70e795261b649b4ee5eb3c04263f48ea34f502ca05713d36c1f433ccae18ba77",
         "format": "zip"
       },
       "install": {
