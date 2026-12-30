@@ -142,4 +142,25 @@ object TrModEngine {
 
     fun moveModOrder(context: Context, folder: String, archiveId: Int, delta: Int): Boolean =
         withInstaller(context, folder, null) { it.moveModOrder(archiveId, delta) }
+
+    fun extractFile(context: Context, folder: String, name: String): ByteArray {
+        ensureHash(context)
+        val hash = CdcHash.calculate(name.replace('/', '\\'), true)
+        val archiveSet = ArchiveSet(folder, true, true)
+        try {
+            val file = archiveSet.getFile(hash, NO_LOCALE)
+                ?: archiveSet.files.firstOrNull { it.nameHash == hash }
+                ?: throw IOException("File not found in archives: $name")
+            return archiveSet.openFile(file).use { it.readBytes() }
+        } finally { archiveSet.dispose() }
+    }
+
+    fun exportFileList(context: Context, folder: String): ByteArray {
+        ensureHash(context)
+        val archiveSet = ArchiveSet(folder, true, true)
+        try {
+            val lines = archiveSet.files.mapNotNull { CdcHash.lookup(it.nameHash) }.distinct().sorted()
+            return lines.joinToString("\n").toByteArray()
+        } finally { archiveSet.dispose() }
+    }
 }

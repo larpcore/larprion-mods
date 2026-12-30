@@ -21,7 +21,12 @@ class Tr2013Plugin : ModToolPlugin, ModToolListPlugin, ModToolOrderPlugin {
                 ToolRow("restore", ToolRowType.BUTTON, "Restore vanilla game", "Remove all installed mods and rebuild original archives", confirm = "Remove all installed mods and restore the original game archives?"),
                 ToolRow("pack", ToolRowType.PICK_FOLDER, "Pack folder as mod", "Choose a mod folder to export as an installable .zip"),
                 ToolRow("conflicts", ToolRowType.BUTTON, "Check mod conflicts", "Find overlapping resources between enabled mods"),
-            ))
+            )),
+            ToolSection("Extractor", listOf(
+                ToolRow("extract_path", ToolRowType.TEXT_INPUT, "Game file path", "Original path, e.g. code\\bin\\pc\\tras.arg", key = "extract_path"),
+                ToolRow("extract_file", ToolRowType.BUTTON, "Extract file", "Export the file at the path above to storage"),
+                ToolRow("export_file_list", ToolRowType.BUTTON, "Export archive file list", "Export all known archive file paths as a text file"),
+            )),
         ),
         lists = listOf(ToolList("load-order", "Load order", "No mods installed")),
     )
@@ -48,6 +53,22 @@ class Tr2013Plugin : ModToolPlugin, ModToolListPlugin, ModToolOrderPlugin {
             "restore" -> {
                 val count = TrModEngine.restoreVanilla(context, gameFolder, progress)
                 ToolActionResult("Restored vanilla game ($count mod(s) removed)")
+            }
+            "extract_path" -> {
+                context.getSharedPreferences("tr2013_plugin", Context.MODE_PRIVATE)
+                    .edit().putString("extract_path", params.text ?: "").apply()
+                ToolActionResult("Extraction path saved", refresh = false)
+            }
+            "extract_file" -> {
+                val path = context.getSharedPreferences("tr2013_plugin", Context.MODE_PRIVATE).getString("extract_path", "") ?: ""
+                if (path.isBlank()) throw java.io.IOException("Enter a game file path first")
+                val bytes = TrModEngine.extractFile(context, gameFolder, path)
+                val name = path.substringAfterLast('\\').substringAfterLast('/').ifBlank { "extracted.bin" }
+                ToolActionResult("File extracted", exportFileName = name, exportBytes = bytes)
+            }
+            "export_file_list" -> {
+                val bytes = TrModEngine.exportFileList(context, gameFolder)
+                ToolActionResult("Archive file list exported", exportFileName = "tr2013-archive-files.txt", exportBytes = bytes)
             }
             "conflicts" -> {
                 val report = TrModEngine.checkConflicts(context, gameFolder)
