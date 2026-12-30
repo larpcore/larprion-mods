@@ -16,6 +16,7 @@ class Tr2013Plugin : ModToolPlugin {
             ToolSection("Mod installer", listOf(
                 ToolRow("install", ToolRowType.PICK_ARCHIVE, "Install mod archive", "Choose a .zip or .7z mod package"),
                 ToolRow("reinstall", ToolRowType.BUTTON, "Reinstall all mods", "Rebuild mod archives after a game update"),
+                ToolRow("info", ToolRowType.INFO, "Native Android installer", "Modifies TR2013 files directly — no Wine container needed", value = "No container"),
             ))
         ),
     )
