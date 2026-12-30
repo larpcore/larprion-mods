@@ -1,5 +1,33 @@
 {
   "schema": 1,
   "updated": "2026-12-30",
-  "tools": []
+  "tools": [
+    {
+      "id": "tr2013-mod-manager",
+      "title": "TR2013 Mod Manager",
+      "game": {
+        "title": "Tomb Raider (2013)",
+        "steam_appid": 203160,
+        "executables": ["TombRaider.exe", "gamelaunchhelper.exe"]
+      },
+      "version": "1.11.0",
+      "description": "Windows mod manager for Tomb Raider (2013), Rise of the Tomb Raider and Shadow of the Tomb Raider. Installs, enables, disables and removes TR Reboot mods.",
+      "author": "arcusmaximus",
+      "license": "MIT",
+      "homepage": "https://github.com/arcusmaximus/TrRebootModTools",
+      "asset": {
+        "urls": [
+          "https://github.com/larpcore/larprion-mods/releases/download/tr2013-mod-manager-v1.11.0/tr2013-mod-manager.zip"
+        ],
+        "size": 40243139,
+        "sha256": "a4a8ff961f6ed1a62b901271e4e88312a6dfe14c97b6254ec3c8bca0049a8489",
+        "format": "zip"
+      },
+      "install": {
+        "type": "installer",
+        "entry": "TrRebootTools.ModManager.exe",
+        "target": "container"
+      }
+    }
+  ]
 }
