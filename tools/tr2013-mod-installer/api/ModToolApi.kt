@@ -2,8 +2,8 @@ package com.orion.emu.mods
 
 import android.content.Context
 
-const val MOD_TOOL_API = 3
-const val MIN_TOOL_API = 2
+const val MOD_TOOL_API = 6
+const val MIN_TOOL_API = 1
 
 data class ToolModInfo(val archiveId: Int, val name: String, val enabled: Boolean, val version: Int)
 data class ToolInstallResult(val archiveId: Int, val name: String)
@@ -17,7 +17,7 @@ class ToolVariationRequired(
 data class GameMatcher(val title: String, val executables: List<String>)
 
 enum class ToolRowType {
-    BUTTON, PICK_ARCHIVE, PICK_FOLDER, INFO,
+    BUTTON, PICK_ARCHIVE, PICK_FOLDER, PICK_FILE, IMAGE, INFO,
     TOGGLE, TEXT_INPUT, NUMBER_INPUT, DROPDOWN,
 }
 
@@ -40,7 +40,13 @@ data class ToolListItem(
     val detail: String? = null,
     val checked: Boolean? = null,
     val actions: List<ToolRow> = emptyList(),
-)
+    val reorder: Boolean = false,
+    val value: String? = null,
+    val editable: Boolean = false,
+) {
+    constructor(id: String, title: String, detail: String?, checked: Boolean?, actions: List<ToolRow>, reorder: Boolean) : this(id, title, detail, checked, actions, reorder, null, false)
+    constructor(id: String, title: String, detail: String?, checked: Boolean?, actions: List<ToolRow>) : this(id, title, detail, checked, actions, false, null, false)
+}
 
 data class ToolList(
     val id: String,
@@ -50,13 +56,22 @@ data class ToolList(
 
 data class ToolSection(val title: String, val rows: List<ToolRow> = emptyList())
 
+data class ToolPage(
+    val id: String,
+    val title: String,
+    val sections: List<ToolSection> = emptyList(),
+    val lists: List<ToolList> = emptyList(),
+)
+
 data class ToolDescriptor(
     val title: String,
     val game: GameMatcher,
     val sections: List<ToolSection>,
     val lists: List<ToolList> = emptyList(),
+    val pages: List<ToolPage> = emptyList(),
 ) {
-    constructor(title: String, game: GameMatcher, sections: List<ToolSection>) : this(title, game, sections, emptyList())
+    constructor(title: String, game: GameMatcher, sections: List<ToolSection>) : this(title, game, sections, emptyList(), emptyList())
+    constructor(title: String, game: GameMatcher, sections: List<ToolSection>, lists: List<ToolList>) : this(title, game, sections, lists, emptyList())
 }
 
 data class ToolActionParams(
@@ -71,13 +86,17 @@ data class ToolActionParams(
     constructor(path: String?, variation: String?, text: String?, flag: Boolean?, number: Int?, key: String?) : this(path, variation, text, flag, number, key, null)
 }
 
+data class ToolProgress(val percent: Float? = null, val label: String? = null)
+
 data class ToolActionResult(
     val message: String? = null,
     val refresh: Boolean = true,
     val exportFileName: String? = null,
     val exportBytes: ByteArray? = null,
+    val logs: List<String> = emptyList(),
 ) {
-    constructor(message: String?, refresh: Boolean) : this(message, refresh, null, null)
+    constructor(message: String?, refresh: Boolean) : this(message, refresh, null, null, emptyList())
+    constructor(message: String?, refresh: Boolean, exportFileName: String?, exportBytes: ByteArray?) : this(message, refresh, exportFileName, exportBytes, emptyList())
 }
 
 interface ModToolPlugin {
@@ -98,4 +117,27 @@ interface ModToolPlugin {
 
 interface ModToolListPlugin {
     fun listItems(context: Context, gameFolder: String, listId: String): List<ToolListItem>
+}
+
+interface ModToolMediaPlugin {
+    fun image(context: Context, gameFolder: String, rowId: String): ByteArray?
+}
+
+interface ModToolOrderPlugin {
+    fun moveItem(context: Context, gameFolder: String, listId: String, itemId: String, delta: Int): Boolean
+}
+
+interface ModToolListEditPlugin {
+    fun editItem(context: Context, gameFolder: String, listId: String, itemId: String, text: String): Boolean
+}
+
+interface ModToolAdvancedPlugin {
+    fun executeActionAdvanced(
+        context: Context,
+        gameFolder: String,
+        actionId: String,
+        params: ToolActionParams,
+        progress: (ToolProgress) -> Unit,
+        cancelled: () -> Boolean,
+    ): ToolActionResult?
 }
