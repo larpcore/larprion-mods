@@ -2,11 +2,14 @@ package com.orion.emu.mods
 
 import android.content.Context
 
-const val MOD_TOOL_API = 2
+const val MOD_TOOL_API = 3
 
 data class ToolModInfo(val archiveId: Int, val name: String, val enabled: Boolean, val version: Int)
 data class ToolInstallResult(val archiveId: Int, val name: String)
-class ToolVariationRequired(val names: List<String>) : Exception("Choose a variation")
+class ToolVariationRequired(
+    val names: List<String>,
+    val descriptions: List<String> = emptyList(),
+) : Exception("Choose a variation")
 
 data class GameMatcher(val title: String, val executables: List<String>)
 
@@ -23,14 +26,30 @@ data class ToolRow(
     val value: String? = null,
     val options: List<String> = emptyList(),
     val key: String? = null,
+    val confirm: String? = null,
 )
 
-data class ToolSection(val title: String, val rows: List<ToolRow>)
+data class ToolListItem(
+    val id: String,
+    val title: String,
+    val detail: String? = null,
+    val checked: Boolean? = null,
+    val actions: List<ToolRow> = emptyList(),
+)
+
+data class ToolList(
+    val id: String,
+    val title: String,
+    val emptyText: String = "Nothing here",
+)
+
+data class ToolSection(val title: String, val rows: List<ToolRow> = emptyList())
 
 data class ToolDescriptor(
     val title: String,
     val game: GameMatcher,
     val sections: List<ToolSection>,
+    val lists: List<ToolList> = emptyList(),
 )
 
 data class ToolActionParams(
@@ -40,11 +59,14 @@ data class ToolActionParams(
     val flag: Boolean? = null,
     val number: Int? = null,
     val key: String? = null,
+    val itemId: String? = null,
 )
 
 data class ToolActionResult(
     val message: String? = null,
     val refresh: Boolean = true,
+    val exportFileName: String? = null,
+    val exportBytes: ByteArray? = null,
 )
 
 interface ModToolPlugin {
@@ -61,4 +83,5 @@ interface ModToolPlugin {
     fun listMods(context: Context, gameFolder: String): List<ToolModInfo>
     fun setEnabled(context: Context, gameFolder: String, archiveId: Int, enabled: Boolean, progress: ((Float) -> Unit)?)
     fun uninstall(context: Context, gameFolder: String, archiveId: Int, progress: ((Float) -> Unit)?)
+    fun listItems(context: Context, gameFolder: String, listId: String): List<ToolListItem> = emptyList()
 }

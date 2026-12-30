@@ -18,7 +18,7 @@ class Tr2013Plugin : ModToolPlugin {
                 ToolRow("reinstall", ToolRowType.BUTTON, "Reinstall all mods", "Rebuild mod archives after a game update"),
                 ToolRow("info", ToolRowType.INFO, "Native Android installer", "Modifies TR2013 files directly — no Wine container needed", value = "No container"),
                 ToolRow("verify", ToolRowType.BUTTON, "Verify installed mods", "Report installed mod count and enabled state"),
-                ToolRow("restore", ToolRowType.BUTTON, "Restore vanilla game", "Remove all installed mods and rebuild original archives"),
+                ToolRow("restore", ToolRowType.BUTTON, "Restore vanilla game", "Remove all installed mods and rebuild original archives", confirm = "Remove all installed mods and restore the original game archives?"),
             ))
         ),
     )
