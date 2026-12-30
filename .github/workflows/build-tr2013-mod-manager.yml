@@ -1,0 +1,38 @@
+name: Build TR2013 Mod Manager tool
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Clone TR Reboot Mod Tools
+        shell: bash
+        run: git clone --depth 1 https://github.com/arcusmaximus/TrRebootModTools.git trtools
+      - name: Publish ModManager
+        shell: bash
+        run: |
+          cd trtools
+          dotnet publish ModManager/ModManager.csproj -c Release -r win-x64 --self-contained true -p:PublishAot=false -p:PublishSingleFile=true -p:DebugType=None -o publish
+      - name: Package
+        shell: bash
+        run: |
+          cd trtools/publish
+          powershell -Command "Compress-Archive -Path * -DestinationPath ../../tr2013-mod-manager.zip -Force"
+      - name: Publish release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create tr2013-mod-manager-v1.11.0 tr2013-mod-manager.zip \
+            --title "TR2013 Mod Manager 1.11.0" \
+            --notes "Windows build of TrRebootModTools ModManager, packaged for Larprion mod tools." \
+            || gh release upload tr2013-mod-manager-v1.11.0 tr2013-mod-manager.zip --clobber
